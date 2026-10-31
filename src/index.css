@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 /* @import "react-image-gallery/styles/css/image-gallery.css"; */
 
 * {
@@ -17,3 +19,48 @@ input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
+
+/* ===================================================
+   Custom Reusable Tailwind Classes via @apply (DRY)
+   =================================================== */
+
+/* Form Input & Label */
+.auth-input {
+  @apply w-full pl-10 pr-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all duration-200;
+}
+
+.auth-input-password {
+  @apply w-full pl-10 pr-11 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all duration-200;
+}
+
+.auth-label {
+  @apply block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5;
+}
+
+.auth-input-icon {
+  @apply absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400;
+}
+
+/* Buttons */
+.auth-btn-primary {
+  @apply w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-medium text-sm rounded-xl shadow-lg shadow-blue-600/25 hover:shadow-xl hover:shadow-blue-600/35 active:scale-[0.99] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed;
+}
+
+.auth-btn-google {
+  @apply w-full flex items-center justify-center gap-3 py-3 px-4 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all duration-200 cursor-pointer;
+}
+
+/* Alert Notification */
+.auth-error-alert {
+  @apply mb-6 p-3.5 rounded-xl bg-red-50 border border-red-200/80 text-red-600 text-sm flex items-center gap-2.5;
+}
+
+/* Showcase Feature Items */
+.showcase-feature-item {
+  @apply flex items-center gap-3 text-white text-sm;
+}
+
+.showcase-feature-icon {
+  @apply w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center font-bold text-xs backdrop-blur-sm;
+}
+

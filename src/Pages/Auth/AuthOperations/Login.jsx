@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import Cookie from "cookie-universal";
-
+import google from "../../../assets/Icons/google-icon.avif";
 import axios from "axios";
 import { LOGIN, baseURL } from "../../../Api/Api";
-import "./Auth.css";
 import Loading from "../../../Components/Loading";
-import { Form } from "react-bootstrap";
-// import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export default function Login() {
   //  States
@@ -14,16 +12,15 @@ export default function Login() {
     email: "",
     password: "",
   });
-  // const navigate = useNavigate();
-  // Err
+
+  // error
   const [err, setErr] = useState("");
 
-  // Ref
-  const focus = useRef("");
-
   // Loading
-
   const [loading, setLoading] = useState(false);
+
+  // Ref
+  const focus = useRef(null);
 
   // Cookies
   const cookie = Cookie();
@@ -35,13 +32,16 @@ export default function Login() {
 
   // Handle Focus
   useEffect(() => {
-    focus.current.focus();
+    if (focus.current) {
+      focus.current.focus();
+    }
   }, []);
 
   //   Handle Submit
   async function handleSubmit(e) {
     e.preventDefault();
     setLoading(true);
+    setErr("");
     try {
       const res = await axios.post(`${baseURL}/${LOGIN}`, form);
       setLoading(false);
@@ -64,54 +64,225 @@ export default function Login() {
   return (
     <>
       {loading && <Loading />}
-      <div className="container">
-        <div className="row" style={{ height: "100vh" }}>
-          <Form onSubmit={handleSubmit} className="form">
-            <div className="custom-form">
-              <h1 className="mb-5">Login Now</h1>
+      <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50/40 to-slate-100 p-4 sm:p-6 md:p-8 relative overflow-hidden">
+        {/* Ambient Decorative Blurs */}
+        <div className="absolute top-0 right-1/4 -mt-24 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-1/4 -mb-24 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
 
-              <Form.Group className="form-custom">
-                <Form.Control
-                  ref={focus}
-                  type="email"
-                  name="email"
-                  onChange={handleChange}
-                  value={form.email}
-                  placeholder="Enter Your Email.."
-                  required
-                />
-                <Form.Label>Email:</Form.Label>
-              </Form.Group>
-              <Form.Group className="form-custom">
-                <Form.Control
-                  type="password"
-                  name="password"
-                  onChange={handleChange}
-                  value={form.password}
-                  placeholder="Enter Your Password.."
-                  required
-                  minLength="6"
-                />
-                <label htmlFor="password">Password:</label>
-              </Form.Group>
-              <button className="btn btn-primary">Login</button>
-              <div className="google-btn">
-                <a href="http://127.0.0.1:8000/login-google">
-                  <div className="google-icon-wrapper">
-                    <img
-                      className="google-icon"
-                      src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg"
-                      alt="sing in with google"
-                    />
-                  </div>
-                  <p className="btn-text-custom">
-                    <b>Sign in with google</b>
-                  </p>
-                </a>
+        {/* Auth Card */}
+        <div className="w-full max-w-4xl bg-white rounded-3xl shadow-2xl shadow-blue-900/10 border border-slate-100 overflow-hidden grid grid-cols-1 lg:grid-cols-12 relative z-10">
+          {/* Left Form Section */}
+          <div className="lg:col-span-7 p-6 sm:p-10 md:p-12 flex flex-col justify-center">
+            {/* Header */}
+            <div className="mb-8">
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 mb-4 shadow-xs border border-blue-100/80">
+                <svg
+                  className="w-6 h-6 text-blue-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+                  />
+                </svg>
               </div>
-              {err !== "" && <span className="error">{err}</span>}
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Welcome Back
+              </h1>
+              <p className="text-sm text-slate-500 mt-1.5">
+                Sign in with your email and password to continue.
+              </p>
             </div>
-          </Form>
+
+            {/* Error Notification */}
+            {err !== "" && (
+              <div className="auth-error-alert">
+                <svg
+                  className="w-5 h-5 shrink-0 text-red-500"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                <span>{err}</span>
+              </div>
+            )}
+
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Email */}
+              <div>
+                <label htmlFor="email" className="auth-label">
+                  Email Address
+                </label>
+                <div className="relative">
+                  <div className="auth-input-icon">
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"
+                      />
+                    </svg>
+                  </div>
+                  <input
+                    ref={focus}
+                    id="email"
+                    type="email"
+                    name="email"
+                    onChange={handleChange}
+                    value={form.email}
+                    placeholder="name@example.com"
+                    required
+                    className="auth-input"
+                  />
+                </div>
+              </div>
+
+              {/* Password */}
+              <div>
+                <label htmlFor="password" className="auth-label">
+                  Password
+                </label>
+                <div className="relative">
+                  <div className="auth-input-icon">
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                      />
+                    </svg>
+                  </div>
+                  <input
+                    id="password"
+                    type="password"
+                    name="password"
+                    onChange={handleChange}
+                    value={form.password}
+                    placeholder="Enter your password.."
+                    required
+                    minLength="6"
+                    className="auth-input-password"
+                  />
+                </div>
+              </div>
+
+              {/* Submit Button */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="auth-btn-primary"
+              >
+                <span>Sign In</span>
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M14 5l7 7m0 0l-7 7m7-7H3"
+                  />
+                </svg>
+              </button>
+
+              {/* Divider */}
+              <div className="relative my-6">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-slate-200" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-white px-3 text-slate-400 font-medium tracking-wider">
+                    Or continue with
+                  </span>
+                </div>
+              </div>
+
+              {/* Google Button */}
+              <a
+                href="http://127.0.0.1:8000/login-google"
+                className="auth-btn-google"
+              >
+                <img
+                  src={google}
+                  alt="Sign in with Google"
+                  className="w-5 h-5 object-contain"
+                />
+                <span>Sign in with Google</span>
+              </a>
+            </form>
+
+            {/* Switch to Register */}
+            <p className="mt-8 text-center text-sm text-slate-500">
+              Don't have an account?{" "}
+              <Link
+                to="/register"
+                className="font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+              >
+                Register now
+              </Link>
+            </p>
+          </div>
+
+          {/* Right Showcase Banner */}
+          <div className="relative hidden lg:flex lg:col-span-5 flex-col justify-between p-10 overflow-hidden bg-blue-700">
+            <div className="absolute inset-0 bg-gradient-to-t from-blue-950/95 via-blue-900/80 to-blue-700/80" />
+
+            <div className="relative z-10 flex flex-col h-full justify-between">
+              <div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-medium text-white mb-6">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  E-Commerce Store
+                </div>
+                <h2 className="text-3xl font-extrabold text-white leading-tight tracking-tight">
+                  Welcome to your shopping world.
+                </h2>
+                <p className="mt-3 text-sm text-blue-100/90 leading-relaxed">
+                  Log in to manage your orders, explore exclusive discounts, and
+                  enjoy a seamless shopping experience.
+                </p>
+              </div>
+
+              <div className="space-y-3 pt-6 border-t border-white/15">
+                <div className="showcase-feature-item">
+                  <div className="showcase-feature-icon">✓</div>
+                  <span>Over 10,000+ verified products</span>
+                </div>
+                <div className="showcase-feature-item">
+                  <div className="showcase-feature-icon">✓</div>
+                  <span>Fast delivery with secure checkout</span>
+                </div>
+                <div className="showcase-feature-item">
+                  <div className="showcase-feature-icon">✓</div>
+                  <span>24/7 Premium customer support</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </>
