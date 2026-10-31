@@ -64,3 +64,40 @@ input::-webkit-inner-spin-button {
   @apply w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center font-bold text-xs backdrop-blur-sm;
 }
 
+/* Error pages */
+.error-page-shell {
+  @apply relative min-h-screen overflow-hidden bg-slate-950 px-4 py-12 text-white;
+}
+
+.error-panel {
+  @apply relative mx-auto w-full max-w-6xl overflow-hidden rounded-[2rem] border border-white/10 bg-slate-900/70 shadow-[0_25px_80px_rgba(15,23,42,0.75)] backdrop-blur-xl;
+}
+
+.error-badge {
+  @apply inline-flex items-center rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.35em];
+}
+
+.error-title {
+  @apply text-6xl font-black tracking-[-0.08em] text-white sm:text-7xl lg:text-8xl;
+}
+
+.error-heading {
+  @apply mt-5 text-3xl font-bold text-slate-100 sm:text-4xl;
+}
+
+.error-copy {
+  @apply max-w-lg text-base text-slate-300 sm:text-lg;
+}
+
+.error-link-primary {
+  @apply inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-slate-950 shadow-lg transition duration-200 hover:-translate-y-0.5 hover:brightness-110;
+}
+
+.error-figure {
+  @apply relative flex min-h-[300px] w-full items-center justify-center rounded-[1.75rem] border border-white/10 bg-slate-950/80 p-6 shadow-[0_25px_70px_rgba(15,23,42,0.8)];
+}
+
+.error-status {
+  @apply text-7xl font-black tracking-[-0.12em] sm:text-8xl;
+}
+
