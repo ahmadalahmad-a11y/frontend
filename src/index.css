@@ -64,6 +64,69 @@ input::-webkit-inner-spin-button {
   @apply w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center font-bold text-xs backdrop-blur-sm;
 }
 
+.loading-shell {
+  @apply fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm;
+}
+
+.loading-card {
+  @apply flex flex-col items-center justify-center gap-4 rounded-[1.75rem] border border-white/10 bg-slate-900/80 px-8 py-7 shadow-[0_20px_70px_rgba(15,23,42,0.7)];
+}
+
+.loading-orb {
+  @apply relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-500 shadow-[0_0_35px_rgba(59,130,246,0.55)];
+  animation: loadingPulse 1.8s ease-in-out infinite;
+}
+
+.loading-orb-core {
+  @apply block h-8 w-8 rounded-full border-2 border-white/80 bg-white/20 backdrop-blur-sm;
+}
+
+.loading-dots {
+  @apply flex items-center gap-2;
+}
+
+.loading-dot {
+  @apply inline-block h-2.5 w-2.5 rounded-full bg-cyan-300;
+  animation: loadingDot 1.2s infinite ease-in-out;
+}
+
+.loading-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.loading-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.loading-text {
+  @apply text-sm font-medium tracking-[0.28em] text-slate-200 uppercase;
+}
+
+@keyframes loadingPulse {
+  0%,
+  100% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 rgba(59, 130, 246, 0.2);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 28px rgba(34, 211, 238, 0.5);
+  }
+}
+
+@keyframes loadingDot {
+  0%,
+  80%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.4;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 /* Error pages */
 .error-page-shell {
   @apply relative min-h-screen overflow-hidden bg-slate-950 px-4 py-12 text-white;
