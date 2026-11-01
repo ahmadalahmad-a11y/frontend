@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { Form, FormControl } from "react-bootstrap";
 import { Axios } from "../../../Api/axios";
@@ -14,18 +15,20 @@ export default function AddCategory() {
 
   // Handle Focus
   useEffect(() => {
+    if (focus.current) {
     focus.current.focus();
+    }
   }, []);
 
   //   Handle SubmitP
   async function HandleSubmit(e) {
-    setLoading(true);
     e.preventDefault();
+    setLoading(true);
     const form = new FormData();
     form.append("title", title);
     form.append("image", image);
     try {
-      const res = await Axios.post(`${Cat}/add`, form);
+      await Axios.post(`${Cat}/add`, form);
       window.location.pathname = "/dashboard/categories";
     } catch (err) {
       setLoading(false);
@@ -36,10 +39,7 @@ export default function AddCategory() {
   return (
     <>
       {loading && <Loading />}
-      <Form
-        className="bg-white w-100 px-4 py-3 rounded shadow-sm"
-        onSubmit={HandleSubmit}
-      >
+      <Form className="bg-white w-100 mx-2 p-3" onSubmit={HandleSubmit}>
         <Form.Group className="mb-3" controlId="exampleForm.ControlInput1">
           <Form.Label>Title</Form.Label>
           <Form.Control
