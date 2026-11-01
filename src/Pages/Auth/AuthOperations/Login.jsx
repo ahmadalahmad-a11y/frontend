@@ -41,22 +41,23 @@ export default function Login() {
   async function handleSubmit(e) {
     e.preventDefault();
     setLoading(true);
-    setErr("");
+    // setErr("");
     try {
       const res = await axios.post(`${baseURL}/${LOGIN}`, form);
       setLoading(false);
       const token = res.data.token;
       cookie.set("e-commerce", token);
       const role = res.data.user.role;
-      const go = role === "1995" ? "users" : "writer";
-      window.location.pathname = `/dashboard/${go}`;
+      role === "1995"
+        ? (window.location.pathname = "/dashboard/users")
+        : (window.location.pathname = "/");
     } catch (err) {
       console.log(err);
       setLoading(false);
-      if (err.response.status === 401) {
+      if (err.response?.status === 401) {
         setErr("Wrong Email Or Password");
       } else {
-        setErr("Internal Server ERR");
+        setErr("Internal Server Error");
       }
     }
   }
@@ -120,9 +121,7 @@ export default function Login() {
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Email */}
               <div>
-                <label htmlFor="email" className="auth-label">
-                  Email Address
-                </label>
+                <label className="auth-label">Email Address</label>
                 <div className="relative">
                   <div className="auth-input-icon">
                     <svg
@@ -141,7 +140,6 @@ export default function Login() {
                   </div>
                   <input
                     ref={focus}
-                    id="email"
                     type="email"
                     name="email"
                     onChange={handleChange}
@@ -155,9 +153,7 @@ export default function Login() {
 
               {/* Password */}
               <div>
-                <label htmlFor="password" className="auth-label">
-                  Password
-                </label>
+                <label className="auth-label">Password</label>
                 <div className="relative">
                   <div className="auth-input-icon">
                     <svg
@@ -175,7 +171,6 @@ export default function Login() {
                     </svg>
                   </div>
                   <input
-                    id="password"
                     type="password"
                     name="password"
                     onChange={handleChange}

@@ -1,4 +1,4 @@
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 import Cookie from "cookie-universal";
 import { useEffect, useState } from "react";
 import { USER } from "../../../Api/Api";
@@ -29,6 +29,6 @@ export default function RequireAuth({ allowedRole }) {
       <Err403 role={user.role} />
     )
   ) : (
-    <Navigate to={"/login"} replace={true} />
+    Navigate("/login", { replace: true })
   );
 }

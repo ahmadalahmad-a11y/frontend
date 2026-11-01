@@ -14,12 +14,10 @@ export default function Register() {
     password: "",
   });
 
-
   // Err
   const [err, setErr] = useState("");
   // loading
   const [loading, setLoading] = useState(false);
-  
 
   // Ref
   const focus = useRef(null);
@@ -50,15 +48,16 @@ export default function Register() {
       setLoading(false);
       cookie.set("e-commerce", token);
       const role = res.data.user.role;
-      const go = role === "1995" ? "users" : "writer";
-      window.location.pathname = `/dashboard/${go}`;
+      role === "1995"
+        ? (window.location.pathname = "/dashboard/users")
+        : (window.location.pathname = "/");
     } catch (err) {
       console.log(err);
       setLoading(false);
-      if (err.response.status === 422) {
+      if (err.response?.status === 422) {
         setErr("Email is already been taken");
       } else {
-        setErr("Internal Server ERR");
+        setErr("Internal Server Error");
       }
     }
   }
@@ -122,9 +121,7 @@ export default function Register() {
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Full Name */}
               <div>
-                <label htmlFor="name" className="auth-label">
-                  Full Name
-                </label>
+                <label className="auth-label">Full Name</label>
                 <div className="relative">
                   <div className="auth-input-icon">
                     <svg
@@ -143,12 +140,11 @@ export default function Register() {
                   </div>
                   <input
                     ref={focus}
-                    id="name"
                     type="text"
                     name="name"
                     onChange={handleChange}
                     value={form.name}
-                  placeholder="Enter Your Name.."
+                    placeholder="Enter Your Name.."
                     required
                     className="auth-input"
                   />
@@ -157,9 +153,7 @@ export default function Register() {
 
               {/* Email */}
               <div>
-                <label htmlFor="email" className="auth-label">
-                  Email Address
-                </label>
+                <label className="auth-label">Email Address</label>
                 <div className="relative">
                   <div className="auth-input-icon">
                     <svg
@@ -177,7 +171,6 @@ export default function Register() {
                     </svg>
                   </div>
                   <input
-                    id="email"
                     type="email"
                     name="email"
                     onChange={handleChange}
@@ -191,9 +184,7 @@ export default function Register() {
 
               {/* Password */}
               <div>
-                <label htmlFor="password" className="auth-label">
-                  Password
-                </label>
+                <label className="auth-label">Password</label>
                 <div className="relative">
                   <div className="auth-input-icon">
                     <svg
@@ -211,12 +202,11 @@ export default function Register() {
                     </svg>
                   </div>
                   <input
-                    id="password"
-                  type="password"
+                    type="password"
                     name="password"
                     onChange={handleChange}
                     value={form.password}
-                  placeholder="Enter Your Password.."
+                    placeholder="Enter Your Password.."
                     required
                     minLength="6"
                     className="auth-input-password"
@@ -286,7 +276,6 @@ export default function Register() {
 
           {/* Right Showcase Banner */}
           <div className="relative hidden lg:flex lg:col-span-5 flex-col justify-between p-10 overflow-hidden bg-blue-700">
-            
             <div className="absolute inset-0 bg-gradient-to-t from-blue-950/95 via-blue-900/80 to-blue-700/80" />
 
             <div className="relative z-10 flex flex-col h-full justify-between">
@@ -299,27 +288,22 @@ export default function Register() {
                   Join our shopping family today.
                 </h2>
                 <p className="mt-3 text-sm text-blue-100/90 leading-relaxed">
-                  Unlock member-only discounts, track your shipments in real-time, and get access to exclusive product drops.
+                  Unlock member-only discounts, track your shipments in
+                  real-time, and get access to exclusive product drops.
                 </p>
               </div>
 
               <div className="space-y-3 pt-6 border-t border-white/15">
                 <div className="showcase-feature-item">
-                  <div className="showcase-feature-icon">
-                    ✓
-                  </div>
+                  <div className="showcase-feature-icon">✓</div>
                   <span>Instant sign-up in under a minute</span>
                 </div>
                 <div className="showcase-feature-item">
-                  <div className="showcase-feature-icon">
-                    ✓
-                  </div>
+                  <div className="showcase-feature-icon">✓</div>
                   <span>Exclusive member perks & rewards</span>
                 </div>
                 <div className="showcase-feature-item">
-                  <div className="showcase-feature-icon">
-                    ✓
-                  </div>
+                  <div className="showcase-feature-icon">✓</div>
                   <span>Easy returns & full warranty protection</span>
                 </div>
               </div>
