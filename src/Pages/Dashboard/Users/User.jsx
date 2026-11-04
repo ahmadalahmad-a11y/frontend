@@ -1,4 +1,4 @@
-import axios from "axios";
+
 import { useEffect, useState } from "react";
 import { Form } from "react-bootstrap";
 import { Axios } from "../../../Api/axios";
@@ -11,20 +11,19 @@ export default function User() {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("");
   const [disable, setDisable] = useState(true);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const nav = useNavigate();
 
   //   Id
   const { id } = useParams();
   useEffect(() => {
-    setLoading(true);
     Axios.get(`${USER}/${id}`)
-      .then((data) => {
+    .then((data) => {
+        setLoading(false);
         setName(data.data.name);
         setEmail(data.data.email);
         setRole(data.data.role);
-        setLoading(false);
       })
       .then(() => setDisable(false))
       .catch(() => nav("/dashboard/users/page/404", { replace: true }));
@@ -34,7 +33,7 @@ export default function User() {
     setLoading(true);
     e.preventDefault();
     try {
-      const res = await Axios.post(`${USER}/edit/${id}`, {
+      await Axios.post(`${USER}/edit/${id}`, {
         name: name,
         email: email,
         role: role,

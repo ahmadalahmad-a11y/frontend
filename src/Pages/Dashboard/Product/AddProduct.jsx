@@ -1,69 +1,63 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Form, FormControl } from "react-bootstrap";
-import { Axios } from "../../../Api/axios";
-import { CAT, Cat, Pro } from "../../../Api/Api";
-import Loading from "../../../Components/Loading";
 import { useNavigate } from "react-router-dom";
+import upload from "../../../assets/images/upload.png";
+import { Form } from "react-bootstrap";
+import { Axios } from "../../../Api/axios";
+import { CAT, PRODUCT } from "../../../Api/Api";
+import Loading from "../../../Components/Loading";
+
+
 
 export default function AddProduct() {
   const [form, setForm] = useState({
-    category: "Select Category",
+    category: "",
     title: "",
-    description: "",
     price: "",
+    description: "",
     discount: "",
     About: "",
   });
-  const dummyForm = {
-    category: null,
-    title: "dummy",
-    description: "dummy",
-    price: 222,
-    discount: 0,
-    About: "About",
-    stock: 0,
-  };
-  const [images, setImages] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [sent, SetSent] = useState(false);
-
+  const [images, setImages] = useState([]);
   console.log(images);
-
   const [loading, setLoading] = useState(false);
-  const [id, setId] = useState();
-  const nav = useNavigate();
 
   // Ref
   const focus = useRef("");
-  const openImage = useRef(null);
-  const progress = useRef([]);
-  const ids = useRef([]);
 
-  console.log(ids);
+  // nav
+  const nav = useNavigate();
 
   // Handle Focus
   useEffect(() => {
-    focus.current.focus();
+    if (focus.current) {
+      focus.current.focus();
+    }
   }, []);
 
-  function handleOpenImage() {
-    openImage.current.click();
-  }
-
-  // Get ALl Categories
   useEffect(() => {
     Axios.get(`/${CAT}`)
       .then((data) => setCategories(data.data))
       .catch((err) => console.log(err));
   }, []);
 
-  // Handle Edit
-  async function HandleEdit(e) {
-    setLoading(true);
+  //   Handle SubmitP
+  async function HandleSubmit(e) {
     e.preventDefault();
+    setLoading(true);
 
     try {
-      const res = await Axios.post(`${Pro}/edit/${id}`, form);
+      const data = new FormData();
+      data.append("category", form.category);
+      data.append("title", form.title);
+      data.append("price", form.price);
+      data.append("description", form.description);
+      data.append("discount", form.discount);
+      data.append("About", form.About);
+      for (let i = 0; i < images.length; i++) {
+        data.append("images[]", images[i]);
+      }
+      await Axios.post(`${PRODUCT}/add`, data);
       nav("/dashboard/products");
     } catch (err) {
       setLoading(false);
@@ -71,76 +65,18 @@ export default function AddProduct() {
     }
   }
 
-  // Handle Submit Form
-  async function HandleSubmitForm() {
-    try {
-      const res = await Axios.post(`${Pro}/add`, dummyForm);
-      setId(res.data.id);
-    } catch (err) {
-      console.log(err);
-    }
-  }
-
-  // HandleChange
+  // Format file size
+  function formatFileSize(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+  // handle change
   function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
-    SetSent(1);
-    if (sent !== 1) {
-      HandleSubmitForm();
-    }
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   }
 
-  // Handle Image Changes
-
-  const j = useRef(-1);
-
-  async function HandleImagesChange(e) {
-    setImages((prev) => [...prev, ...e.target.files]);
-    const imagesAsFiles = e.target.files;
-
-    const data = new FormData();
-    for (let i = 0; i < imagesAsFiles.length; i++) {
-      j.current++;
-      data.append("image", imagesAsFiles[i]);
-      data.append("product_id", id);
-      try {
-        const res = await Axios.post("/product-img/add", data, {
-          onUploadProgress: (ProgressEvent) => {
-            const { loaded, total } = ProgressEvent;
-            const percent = Math.floor((loaded * 100) / total);
-            if (percent % 10 === 0) {
-              progress.current[j.current].style.width = `${percent}%`;
-              progress.current[j.current].setAttribute(
-                "percent",
-                `${percent}%`
-              );
-            }
-          },
-        });
-        ids.current[j.current] = res.data.id;
-      } catch (err) {
-        console.log(err);
-      }
-    }
-  }
-
-  // Handle Image Delete
-  async function handleDelete(id, file) {
-    const findId = ids.current[id];
-    console.log(findId);
-    try {
-      await Axios.delete(`/product-img/${findId}`).then((data) =>
-        console.log(data)
-      );
-      setImages((prev) => prev.filter((img) => img !== file));
-      ids.current = ids.current.filter((i) => i !== findId);
-      j.current--;
-    } catch (err) {
-      console.log(err);
-    }
-  }
-
-  // Mapping
+  // mapping
   const categoriesShow = categories.map((item, key) => (
     <option key={key} value={item.id}>
       {item.title}
@@ -148,72 +84,51 @@ export default function AddProduct() {
   ));
 
   const imagesShow = images.map((img, key) => (
-    <div className="border p-2 w-100">
-      <div className="d-flex align-items-center justify-content-start gap-2 ">
-        <img src={URL.createObjectURL(img)} width="80px" />
-        <div>
-          <p className="mb-1">{img.name}</p>
-          <p>
-            {img.size / 1024 < 900
-              ? (img.size / 1024).toFixed(2) + "KB"
-              : (img.size / (1024 * 1024)).toFixed(2) + "MB"}
-          </p>
-        </div>
+    <div
+      key={`${img.name}-${img.lastModified}-${key}`}
+      className="image-preview-card"
+    >
+      <img
+        src={URL.createObjectURL(img)}
+        alt={img.name}
+        className="image-preview-thumbnail"
+      />
+      <div className="min-w-0">
+        <p className="image-preview-name">{img.name}</p>
+        <p className="image-preview-size">{formatFileSize(img.size)}</p>
       </div>
-      <div className="custom-progress mt-3">
-        <span
-          ref={(e) => (progress.current[key] = e)}
-          className="inner-progress"
-        ></span>
-      </div>
-      <Button onClick={() => handleDelete(key, img)} variant="danger">
-        Delete
-      </Button>
     </div>
   ));
 
   return (
     <>
       {loading && <Loading />}
-      <Form
-        className="bg-white w-100 px-4 py-3 rounded shadow-sm"
-        onSubmit={HandleEdit}
-      >
+      <Form className="bg-white w-100 mx-2 p-3" onSubmit={HandleSubmit}>
         <Form.Group className="mb-3" controlId="category">
-          <Form.Label>Category</Form.Label>
+          <Form.Label>category</Form.Label>
           <Form.Select
             ref={focus}
             value={form.category}
-            onChange={handleChange}
             name="category"
-            placeholder="Title..."
+            onChange={handleChange}
+            placeholder="Category..."
           >
-            <option disabled>Select Category</option>
+            <option disabled selected value="">
+              Select a category
+            </option>
             {categoriesShow}
           </Form.Select>
         </Form.Group>
+
         <Form.Group className="mb-3" controlId="title">
           <Form.Label>Title</Form.Label>
           <Form.Control
             value={form.title}
             required
-            onChange={handleChange}
             name="title"
+            onChange={handleChange}
             type="text"
             placeholder="Title..."
-            disabled={!sent}
-          />
-        </Form.Group>
-        <Form.Group className="mb-3" controlId="description">
-          <Form.Label>Description</Form.Label>
-          <Form.Control
-            value={form.description}
-            required
-            onChange={handleChange}
-            name="description"
-            type="text"
-            placeholder="Description..."
-            disabled={!sent}
           />
         </Form.Group>
         <Form.Group className="mb-3" controlId="price">
@@ -221,85 +136,76 @@ export default function AddProduct() {
           <Form.Control
             value={form.price}
             required
-            onChange={handleChange}
             name="price"
+            onChange={handleChange}
             type="text"
             placeholder="Price..."
-            disabled={!sent}
+          />
+        </Form.Group>
+        <Form.Group className="mb-3" controlId="description">
+          <Form.Label>Description</Form.Label>
+          <Form.Control
+            value={form.description}
+            required
+            name="description"
+            onChange={handleChange}
+            type="text"
+            placeholder="Description..."
+          />
+        </Form.Group>
+        <Form.Group className="mb-3" controlId="about">
+          <Form.Label>About</Form.Label>
+          <Form.Control
+            value={form.about}
+            required
+            name="About"
+            onChange={handleChange}
+            type="text"
+            placeholder="About..."
           />
         </Form.Group>
         <Form.Group className="mb-3" controlId="discount">
-          <Form.Label>Discount</Form.Label>
+          <Form.Label>discount</Form.Label>
           <Form.Control
             value={form.discount}
             required
-            onChange={handleChange}
             name="discount"
+            onChange={handleChange}
             type="text"
             placeholder="Discount..."
-            disabled={!sent}
-          />
-        </Form.Group>
-        <Form.Group className="mb-3" controlId="About">
-          <Form.Label>About</Form.Label>
-          <Form.Control
-            value={form.About}
-            required
-            onChange={handleChange}
-            name="About"
-            type="text"
-            placeholder="About..."
-            disabled={!sent}
-          />
-        </Form.Group>{" "}
-        <Form.Group className="mb-3" controlId="stock">
-          <Form.Label>Stock</Form.Label>
-          <Form.Control
-            value={form.stock}
-            required
-            onChange={handleChange}
-            name="stock"
-            type="number"
-            placeholder="stock..."
-            disabled={!sent}
           />
         </Form.Group>
         <Form.Group className="mb-3" controlId="images">
           <Form.Label>Images</Form.Label>
-          <Form.Control
-            ref={openImage}
-            hidden
-            multiple
-            onChange={HandleImagesChange}
-            type="file"
-            disabled={!sent}
-          />
+          <label htmlFor="images" className="image-upload-prompt">
+            <Form.Control
+              className="image-upload-input"
+              multiple
+              onChange={(e) => setImages([...e.target.files])}
+              type="file"
+              // accept="image/*"
+              hidden
+            />
+            <img src={upload} alt="" className="image-upload-prompt-icon" />
+            <span className="image-upload-prompt-title">
+              Click to upload images
+            </span>
+            <span className="image-upload-prompt-description">
+              Choose one or more images from your device
+            </span>
+          </label>
         </Form.Group>
-        <div
-          onClick={handleOpenImage}
-          className="d-flex align-items-center justify-content-center gap-2 py-3 rounded mb-2 w-100 flex-column"
-          style={{
-            border: !sent ? "2px dashed gray" : " 2px dashed #0086fe",
-            cursor: sent && "pointer",
-          }}
+
+        {images.length > 0 && (
+          <div className="image-preview-list">{imagesShow}</div>
+        )}
+
+        <button
+          disabled={form.title.length > 1 ? false : true}
+          className="btn btn-primary"
         >
-          <img
-            src={require("../../../Assets/images/upload.png")}
-            alt="Upload Here"
-            width="100px"
-            style={{ filter: !sent && "grayscale(1)" }}
-          />
-          <p
-            className="fw-bold mb-0"
-            style={{ color: !sent ? "gray" : "#0086fe" }}
-          >
-            Upload Images
-          </p>
-        </div>
-        <div className="d-flex align-items-start flex-column gap-2">
-          {imagesShow}
-        </div>
-        <button className="btn btn-primary">Save</button>
+          Save
+        </button>
       </Form>
     </>
   );

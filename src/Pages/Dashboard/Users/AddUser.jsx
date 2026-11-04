@@ -1,4 +1,4 @@
-import axios from "axios";
+// import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 import { Form } from "react-bootstrap";
 import { Axios } from "../../../Api/axios";
@@ -13,19 +13,21 @@ export default function AddUser() {
   const [loading, setLoading] = useState(false);
 
   // Ref
-  const focus = useRef("");
+  const focus = useRef(null);
 
   // Handle Focus
   useEffect(() => {
+    if (focus.current) {
     focus.current.focus();
+    }
   }, []);
 
   //   Handle SubmitP
   async function HandleSubmit(e) {
-    setLoading(true);
     e.preventDefault();
+    setLoading(true);
     try {
-      const res = await Axios.post(`${USER}/add`, {
+      await Axios.post(`${USER}/add`, {
         name: name,
         email: email,
         password: password,
