@@ -122,8 +122,40 @@ input::-webkit-inner-spin-button {
   @apply m-0 text-xs text-slate-500;
 }
 
+.image-progress-wrapper {
+  @apply mt-2 w-full;
+}
+
+.image-progress-meta {
+  @apply mb-1 flex items-center justify-between gap-2 text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500;
+}
+
+.image-progress-label {
+  @apply text-slate-500;
+}
+
+.image-progress-value {
+  @apply text-blue-600;
+}
+
+.image-progress-track {
+  @apply h-2.5 w-full overflow-hidden rounded-full bg-slate-200;
+}
+
+.image-progress-fill {
+  @apply h-full rounded-full bg-gradient-to-r from-blue-400  to-blue-500 transition-all duration-300 ease-out;
+}
+
 .image-upload-prompt {
   @apply relative flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-blue-50/60 px-5 py-8 text-center shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md sm:py-10;
+}
+
+.image-upload-prompt-disabled {
+  @apply cursor-not-allowed border-slate-300 bg-none bg-slate-100 shadow-none;
+}
+
+.image-upload-prompt-disabled:hover {
+  @apply translate-y-0 border-slate-300 shadow-none;
 }
 
 .image-upload-prompt:focus-within {
@@ -142,12 +174,25 @@ input::-webkit-inner-spin-button {
   @apply scale-105;
 }
 
+.image-upload-prompt-disabled .image-upload-prompt-icon,
+.image-upload-prompt-disabled:hover .image-upload-prompt-icon {
+  @apply scale-100 grayscale opacity-60;
+}
+
 .image-upload-prompt-title {
   @apply text-base font-semibold text-slate-800 sm:text-lg;
 }
 
+.image-upload-prompt-disabled .image-upload-prompt-title {
+  @apply text-slate-400;
+}
+
 .image-upload-prompt-description {
   @apply text-sm text-slate-500;
+}
+
+.image-upload-prompt-disabled .image-upload-prompt-description {
+  @apply text-slate-400;
 }
 
 @keyframes loadingPulse {

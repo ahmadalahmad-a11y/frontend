@@ -10,8 +10,10 @@ export const USER = "user";
 export const CAT = "categories";
 export const Cat = "category";
 
-export const PRO = "products";
-export const Pro = "product";
+export const PRODUCTS = "products";
+export const PRODUCT = "product";
+
+
 export const LatestSale = "latest-sale";
 export const Latest = "latest";
 export const TopRatedApi = "top-rated";

@@ -18,6 +18,10 @@ export default function TableShow(props) {
         <td key={key2}>
           {item2.key === "image" ? (
             <img width="50px" src={item[item2.key]} />
+          ) : item2.key === "images" ? (
+            item[item2.key].map((img) => (
+              <img width="50px" src={img.image} alt="product img" />
+            ))
           ) : item[item2.key] === "1995" ? (
             "admin"
           ) : item[item2.key] === "2001" ? (
