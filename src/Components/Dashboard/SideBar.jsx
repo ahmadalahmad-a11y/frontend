@@ -8,7 +8,7 @@ import { WindowSize } from "../../Context/WindowContext";
 import { USER } from "../../Api/Api";
 import { Axios } from "../../Api/axios";
 import { links } from "./NavLink";
-
+console.log("ahmad alahmad");
 export default function SideBar() {
   const menu = useContext(Menu);
   const WindowContext = useContext(WindowSize);
