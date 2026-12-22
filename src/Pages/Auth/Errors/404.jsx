@@ -1,46 +1,71 @@
 import { Link } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faArrowLeft,
+  faCompass,
+  faHouse,
+} from "@fortawesome/free-solid-svg-icons";
 
 export default function Err404() {
   return (
-    <main className="error-page-shell">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.22),_transparent_38%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_right,_rgba(59,130,246,0.16),_transparent_35%)]" />
+    <main className="error-page-shell" dir="rtl">
+      <div aria-hidden="true" className="auth-ambient-grid" />
+      <div aria-hidden="true" className="auth-ambient-orb-primary" />
+      <div aria-hidden="true" className="auth-ambient-orb-accent" />
 
-      <div className="relative mx-auto flex min-h-[calc(100vh-6rem)] max-w-6xl items-center justify-center">
-        <div className="error-panel">
-          <div className="grid items-center gap-8 p-6 sm:p-8 md:grid-cols-2 md:p-12">
-            <div className="space-y-6">
-              <span className="error-badge border-cyan-400/30 bg-cyan-500/10 text-cyan-300">
-                Error 404
-              </span>
+      <div className="error-panel">
+        <div className="error-grid">
+          <div className="error-content">
+            <span className="error-badge border-sky-400/30 bg-sky-500/10 text-sky-300">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-sky-400" />
+              خطأ 404 • صفحة غير موجودة
+            </span>
 
-              <div>
-                <h1 className="error-title text-cyan-300">404</h1>
-                <h2 className="error-heading">Looks like you’re lost</h2>
-              </div>
-
-              <p className="error-copy">
-                The page you are looking for does not exist or may have been moved.
-              </p>
-
-              <div className="flex flex-wrap gap-4">
-                <Link to="/" className="error-link-primary bg-gradient-to-r from-cyan-400 to-blue-500">
-                  Go to Home
-                </Link>
-              </div>
+            <div>
+              <h1 className="error-title bg-gradient-to-l from-sky-300 via-cyan-200 to-amber-200">
+                404
+              </h1>
+              <h2 className="error-heading">يبدو أنك وصلت إلى مسار غير موجود</h2>
             </div>
 
-            <div className="relative">
-              <div className="absolute left-1/2 top-1/2 h-52 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-500/20 blur-3xl" />
+            <p className="error-copy">
+              عذراً، الصفحة التي تبحث عنها غير متوفرة حالياً أو ربما تم نقلها
+              إلى رابط آخر داخل المتجر.
+            </p>
 
-              <div className="error-figure">
-                <div className="space-y-4 text-center">
-                  <div className="error-status text-cyan-300">4</div>
-                  <div className="flex items-center justify-center gap-3 text-5xl font-black text-cyan-300 sm:text-6xl">
-                    <span>0</span>
-                    <span className="text-white">4</span>
-                  </div>
+            <div className="pt-2">
+              <Link
+                className="error-link-primary bg-gradient-to-l from-sky-600 to-cyan-500 shadow-sky-500/25"
+                to="/"
+              >
+                <FontAwesomeIcon aria-hidden="true" icon={faHouse} />
+                <span>العودة إلى الرئيسية</span>
+                <FontAwesomeIcon aria-hidden="true" icon={faArrowLeft} />
+              </Link>
+            </div>
+          </div>
+
+          <div className="error-figure-wrap">
+            <div className="error-figure">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute h-48 w-48 rounded-full bg-sky-500/20 blur-3xl"
+              />
+              <span aria-hidden="true" className="error-figure-ring" />
+              <span aria-hidden="true" className="error-figure-ring-outer" />
+
+              <div className="error-figure-float">
+                <div className="error-figure-icon text-sky-300">
+                  <FontAwesomeIcon aria-hidden="true" icon={faCompass} />
                 </div>
+                <div className="error-status text-white" dir="ltr">
+                  <span className="text-sky-300">4</span>
+                  <span className="text-amber-300">0</span>
+                  <span className="text-sky-300">4</span>
+                </div>
+                <p className="text-xs font-medium text-slate-400">
+                  الصفحة المطلوبة غير متاحة
+                </p>
               </div>
             </div>
           </div>

@@ -1,321 +1,323 @@
-// import { useEffect, useRef, useState } from "react";
-// import { Button, Form } from "react-bootstrap";
-// import { Axios } from "../../../Api/axios";
-// import { CAT,  Pro } from "../../../Api/Api";
-// import Loading from "../../../Components/Loading";
-// import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import upload from "../../../assets/images/upload.png";
+import { Form } from "react-bootstrap";
+import { Axios } from "../../../Api/axios";
+import { CAT, PRODUCT } from "../../../Api/Api";
+import Loading from "../../../Components/Loading";
+import { useParams } from "react-router-dom";
 
-// export default function UpdateProduct() {
-//   const [form, setForm] = useState({
-//     category: "Select Category",
-//     title: "",
-//     description: "",
-//     price: "",
-//     discount: "",
-//     About: "",
-//     // stock: 0,
-//   });
+export default function AddProduct() {
+  const [form, setForm] = useState({
+    category: "",
+    title: "",
+    price: "",
+    description: "",
+    discount: "",
+    About: "",
+  });
 
-//   const [images, setImages] = useState([]);
-//   const [imagesFromServer, setImagesFromServer] = useState([]);
-//   const [categories, setCategories] = useState([]);
-//   const [loading, setLoading] = useState(false);
-//   const [idsFromServer, setIdsFromServer] = useState([]);
-//   const { id } = useParams();
-//   const nav = useNavigate();
+  const [categories, setCategories] = useState([]);
+  const [images, setImages] = useState([]);
+  const [imagesFromServer, setImagesFromServer] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [idsFromServer, setIdsFromServer] = useState([]);
 
-//   console.log(idsFromServer);
+  const { id } = useParams();
+  console.log("Product ID:", idsFromServer);
 
-//   // Ref
-//   const focus = useRef("");
-//   const openImage = useRef(null);
-//   const progress = useRef([]);
-//   const ids = useRef([]);
+  // Ref
+  const focus = useRef("");
+  const progress = useRef([]);
+  const imgsId = useRef([]);
 
-//   // Handle Focus
-//   useEffect(() => {
-//     focus.current.focus();
-//   }, []);
+  // nav
+  const nav = useNavigate();
 
-//   //   Get Data
-//   useEffect(() => {
-//     Axios.get(`/${Pro}/${id}`)
-//       .then((data) => {
-//         setForm(data.data[0]);
-//         setImagesFromServer(data.data[0].images);
-//         console.log(data);
-//       })
-//       .catch((err) => console.log(err));
-//   }, []);
+  // Handle Focus
+  useEffect(() => {
+    if (focus.current) {
+      focus.current.focus();
+    }
+  }, []);
 
-//   function handleOpenImage() {
-//     openImage.current.click();
-//   }
+  // Fetch Categories
+  useEffect(() => {
+    Axios.get(`/${CAT}`)
+      .then((data) => setCategories(data.data))
+      .catch((err) => console.log(err));
+  }, []);
 
-//   // Get ALl Categories
-//   useEffect(() => {
-//     Axios.get(`/${CAT}`)
-//       .then((data) => setCategories(data.data))
-//       .catch((err) => console.log(err));
-//   }, []);
 
-//   // Handle Edit
-//   async function HandleEdit(e) {
-//     setLoading(true);
-//     e.preventDefault();
+  // fetch product data
+  useEffect(() => {
+    try {
+      Axios.get(`${PRODUCT}/${id}`)
+        .then((data) => {
+          const productData = data.data[0];
+          setForm(productData);
+          setImagesFromServer(
+            Array.isArray(productData.images) ? productData.images : [],
+          );
+        })
+        .catch((err) => console.log(err));
+    } catch (err) {
+      console.log(err);
+    }
+  }, [id]);
 
-//     try {
-//       for (let i = 0; i < idsFromServer.length; i++) {
-//         await Axios.delete(`/product-img/${idsFromServer[i]}`).then((data) =>
-//           console.log(data)
-//         );
-//       }
+  //   Handle Edit
+  async function HandleEdit(e) {
+    e.preventDefault();
+    setLoading(true);
+    for(let i = 0; i < idsFromServer.length; i++) {
+    await Axios.delete(`/product-img/${idsFromServer[i]}`).then((data) => console.log(data));
+    }
+    try {
+      await Axios.post(`${PRODUCT}/edit/${id}`, form);
+      nav("/dashboard/products");
+    } catch (err) {
+      setLoading(false);
+      console.log(err);
+    }
+  }
 
-//       await Axios.post(`${Pro}/edit/${id}`, form);
-//       nav("/dashboard/products");
-//     } catch (err) {
-//       setLoading(false);
-//       console.log(err);
-//     }
-//   }
+  // Format file size
+  function formatFileSize(bytes) {
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+  // handle change
+  function handleChange(e) {
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  }
 
-//   // HandleChange
-//   function handleChange(e) {
-//     setForm({ ...form, [e.target.name]: e.target.value });
-//   }
+  
+  const j = useRef(-1);
+  // handle change images
+  async function handleChangeImages(e) {
+    const imagesAsFiles = Array.from(e.target.files);
+    setImages((prev) => [...prev, ...imagesAsFiles]);
 
-//   // Handle Image Changes
+    for (let i = 0; i < imagesAsFiles.length; i++) {
+      const formData = new FormData();
+      formData.append("image", imagesAsFiles[i]);
+      formData.append("product_id", id);
+      const imageIndex = ++j.current;
+      try {
+        const res = await Axios.post(`/product-img/add`, formData, {
+          onUploadProgress: (progressEvent) => {
+            const { loaded, total } = progressEvent;
+            if (!total) return;
 
-//   const j = useRef(-1);
+            const percent = Math.floor((loaded * 100) / total);
+            const progressElement = progress.current[imageIndex];
+            if (!progressElement) return;
 
-//   async function HandleImagesChange(e) {
-//     setImages((prev) => [...prev, ...e.target.files]);
-//     const imagesAsFiles = e.target.files;
+            progressElement.querySelector(".image-progress-value").textContent =
+              `${percent}%`;
+            progressElement.querySelector(".image-progress-fill").style.width =
+              `${percent}%`;
+          },
+        });
+        imgsId.current.push(res.data.id);
+      } catch (err) {
+        console.log(err);
+      }
+    }
+  }
+  // handle delete image
+  async function handleImageDelete(index, img) {
+    const imageId = imgsId.current[index];
+    try {
+      await Axios.delete(`/product-img/${imageId}`);
+      setImages((prev) => prev.filter((image) => image !== img));
+      imgsId.current = imgsId.current.filter((id) => id !== imageId);
+      j.current--;
+    } catch (err) {
+      console.log(err);
+    }
+  }
 
-//     const data = new FormData();
-//     for (let i = 0; i < imagesAsFiles.length; i++) {
-//       j.current++;
-//       data.append("image", imagesAsFiles[i]);
-//       data.append("product_id", id);
-//       try {
-//         const res = await Axios.post("/product-img/add", data, {
-//           onUploadProgress: (ProgressEvent) => {
-//             const { loaded, total } = ProgressEvent;
-//             const percent = Math.floor((loaded * 100) / total);
-//             if (percent % 10 === 0) {
-//               progress.current[j.current].style.width = `${percent}%`;
-//               progress.current[j.current].setAttribute(
-//                 "percent",
-//                 `${percent}%`
-//               );
-//             }
-//           },
-//         });
-//         ids.current[j.current] = res.data.id;
-//       } catch (err) {
-//         console.log(err);
-//       }
-//     }
-//   }
+  async function handleServerImageDelete(img) {
+    setImagesFromServer((prev) => prev.filter((image) => image.id !== img.id));
+    setIdsFromServer((prev) => {return [...prev, img.id]});
+    try {
+      await Axios.delete(`/product-img/${img.id}`);
+      setImagesFromServer((prev) => prev.filter((image) => image.id !== img.id));
+    } catch (err) {
+      console.log(err);
+    }
+  }
 
-//   // Handle Image Delete
-//   async function handleDelete(id, file) {
-//     const findId = ids.current[id];
-//     try {
-//       await Axios.delete(`/product-img/${findId}`).then((data) =>
-//         console.log(data)
-//       );
-//       setImages((prev) => prev.filter((img) => img !== file));
-//       ids.current = ids.current.filter((i) => i !== findId);
-//       j.current--;
-//     } catch (err) {
-//       console.log(err);
-//     }
-//   }
-//   async function handleDeleteImageFromServer(id) {
-//     setImagesFromServer((prev) => prev.filter((img) => img.id !== id));
-//     setIdsFromServer((prev) => {
-//       return [...prev, id];
-//     });
-//   }
+  // mapping
+  const categoriesShow = categories.map((item, key) => (
+    <option key={key} value={item.id}>
+      {item.title}
+    </option>
+  ));
 
-//   // Mapping
-//   const categoriesShow = categories.map((item, key) => (
-//     <option key={key} value={item.id}>
-//       {item.title}
-//     </option>
-//   ));
+  const imagesShow = images.map((img, key) => {
+    return (
+      <div
+        key={`${img.name}-${img.lastModified}-${key}`}
+        className="image-preview-card"
+      >
+        <img
+          src={URL.createObjectURL(img)}
+          alt={img.name}
+          className="image-preview-thumbnail"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="image-preview-name">{img.name}</p>
+          <p className="image-preview-size">{formatFileSize(img.size)}</p>
+          <div
+            ref={(element) => (progress.current[key] = element)}
+            className="image-progress-wrapper"
+          >
+            <div className="image-progress-meta">
+              <span className="image-progress-label">Uploading </span>
+              <span className="image-progress-value">0%</span>
+            </div>
+            <div className="image-progress-track">
+              <div className="image-progress-fill" style={{ width: "0%" }} />
+            </div>
+          </div>
+          <button type="button" onClick={() => handleImageDelete(key, img)}>
+            delete
+          </button>
+        </div>
+      </div>
+    );
+  });
+  const imagesFromServerShow = imagesFromServer.map((img) => {
+    return (
+      <div
+        key={img.id}
+        className="image-preview-card"
+      >
+        <img
+          src={img.image}
+          alt={`Product image ${img.id}`}
+          className="image-preview-thumbnail"
+        />
+        <button type="button" onClick={() => handleServerImageDelete(img)}>
+          delete
+        </button>
+      </div>
+    );
+  });
 
-//   const imagesShow = images.map((img, key) => (
-//     <div key={key} className="border p-2 w-100">
-//       <div className="d-flex align-items-center justify-content-start gap-2 ">
-//         <img alt="" src={URL.createObjectURL(img)} width="80px"></img>
-//         <div>
-//           <p className="mb-1">{img.name}</p>
-//           <p>
-//             {img.size / 1024 < 900
-//               ? (img.size / 1024).toFixed(2) + "KB"
-//               : (img.size / (1024 * 1024)).toFixed(2) + "MB"}
-//           </p>
-//         </div>
-//       </div>
-//       <div className="custom-progress mt-3">
-//         <span
-//           ref={(e) => (progress.current[key] = e)}
-//           className="inner-progress"
-//         ></span>
-//       </div>
-//       <Button onClick={() => handleDelete(key, img)} variant="danger">
-//         Delete
-//       </Button>
-//     </div>
-//   ));
-//   const imagesFromServerShow = imagesFromServer.map((img, key) => (
-//     <div key={key} className="border p-2 col-2 position-relative">
-//       <div className="d-flex align-items-center justify-content-start gap-2 ">
-//         <img alt="" src={img.image} className="w-100"></img>
-//       </div>
-//       <div
-//         style={{ cursor: "pointer" }}
-//         className="position-absolute top-0 end-0  bg-danger rounded text-white"
-//       >
-//         <p
-//           className=" py-1 px-2 m-0 "
-//           onClick={() => handleDeleteImageFromServer(img.id)}
-//         >
-//           x
-//         </p>
-//       </div>
-//     </div>
-//   ));
+  return (
+    <>
+      {loading && <Loading />}
+      <Form className="bg-white w-100 mx-2 p-3" onSubmit={HandleEdit}>
+        <Form.Group className="mb-3" controlId="category">
+          <Form.Label>category</Form.Label>
+          <Form.Select
+            ref={focus}
+            value={form.category}
+            name="category"
+            onChange={handleChange}
+            placeholder="Category..."
+          >
+            <option disabled selected value="">
+              Select a category
+            </option>
+            {categoriesShow}
+          </Form.Select>
+        </Form.Group>
 
-//   return (
-//     <>
-//       {loading && <Loading />}
-//       <Form
-//         className="bg-white w-100 px-4 py-3 rounded shadow-sm"
-//         onSubmit={HandleEdit}
-//       >
-//         <Form.Group className="mb-3" controlId="category">
-//           <Form.Label>Category</Form.Label>
-//           <Form.Select
-//             ref={focus}
-//             value={form.category}
-//             onChange={handleChange}
-//             name="category"
-//             placeholder="Title..."
-//           >
-//             <option disabled>Select Category</option>
-//             {categoriesShow}
-//           </Form.Select>
-//         </Form.Group>
-//         <Form.Group className="mb-3" controlId="title">
-//           <Form.Label>Title</Form.Label>
-//           <Form.Control
-//             value={form.title}
-//             required
-//             onChange={handleChange}
-//             name="title"
-//             type="text"
-//             placeholder="Title..."
-//           />
-//         </Form.Group>
-//         <Form.Group className="mb-3" controlId="description">
-//           <Form.Label>Description</Form.Label>
-//           <Form.Control
-//             value={form.description}
-//             required
-//             onChange={handleChange}
-//             name="description"
-//             type="text"
-//             placeholder="Description..."
-//           />
-//         </Form.Group>
-//         <Form.Group className="mb-3" controlId="price">
-//           <Form.Label>Price</Form.Label>
-//           <Form.Control
-//             value={form.price}
-//             required
-//             onChange={handleChange}
-//             name="price"
-//             type="text"
-//             placeholder="Price..."
-//           />
-//         </Form.Group>
-//         <Form.Group className="mb-3" controlId="discount">
-//           <Form.Label>Discount</Form.Label>
-//           <Form.Control
-//             value={form.discount}
-//             required
-//             onChange={handleChange}
-//             name="discount"
-//             type="text"
-//             placeholder="Discount..."
-//           />
-//         </Form.Group>
-//         <Form.Group className="mb-3" controlId="About">
-//           <Form.Label>About</Form.Label>
-//           <Form.Control
-//             value={form.About}
-//             required
-//             onChange={handleChange}
-//             name="About"
-//             type="text"
-//             placeholder="About..."
-//           />
-//         </Form.Group>
-//         <Form.Group className="mb-3" controlId="stock">
-//           <Form.Label>Stock</Form.Label>
-//           <Form.Control
-//             value={form.stock}
-//             required
-//             onChange={handleChange}
-//             name="stock"
-//             type="number"
-//             placeholder="stock..."
-//           />
-//         </Form.Group>
-//         <Form.Group className="mb-3" controlId="images">
-//           <Form.Label>Images</Form.Label>
-//           <Form.Control
-//             ref={openImage}
-//             hidden
-//             multiple
-//             onChange={HandleImagesChange}
-//             type="file"
-//           />
-//         </Form.Group>
-//         <div
-//           onClick={handleOpenImage}
-//           className="d-flex align-items-center justify-content-center gap-2 py-3 rounded mb-2 w-100 flex-column"
-//           style={{
-//             border: " 2px dashed #0086fe",
-//             cursor: "pointer",
-//           }}
-//         >
-//           <img
-//             src={require("../../../Assets/images/upload.png")}
-//             alt="Upload Here"
-//             width="100px"
-//           />
-//           <p className="fw-bold mb-0" style={{ color: "#0086fe" }}>
-//             Upload Images
-//           </p>
-//         </div>
+        <Form.Group className="mb-3" controlId="title">
+          <Form.Label>Title</Form.Label>
+          <Form.Control
+            value={form.title}
+            required
+            name="title"
+            onChange={handleChange}
+            type="text"
+            placeholder="Title..."
+          />
+        </Form.Group>
+        <Form.Group className="mb-3" controlId="price">
+          <Form.Label>Price</Form.Label>
+          <Form.Control
+            value={form.price}
+            required
+            name="price"
+            onChange={handleChange}
+            type="text"
+            placeholder="Price..."
+          />
+        </Form.Group>
+        <Form.Group className="mb-3" controlId="description">
+          <Form.Label>Description</Form.Label>
+          <Form.Control
+            value={form.description}
+            required
+            name="description"
+            onChange={handleChange}
+            type="text"
+            placeholder="Description..."
+          />
+        </Form.Group>
+        <Form.Group className="mb-3" controlId="about">
+          <Form.Label>About</Form.Label>
+          <Form.Control
+            value={form.about}
+            required
+            name="About"
+            onChange={handleChange}
+            type="text"
+            placeholder="About..."
+          />
+        </Form.Group>
+        <Form.Group className="mb-3" controlId="discount">
+          <Form.Label>discount</Form.Label>
+          <Form.Control
+            value={form.discount}
+            required
+            name="discount"
+            onChange={handleChange}
+            type="text"
+            placeholder="Discount..."
+          />
+        </Form.Group>
+        <Form.Group className="mb-3" controlId="images">
+          <Form.Label>Images</Form.Label>
+          <label htmlFor="images" className={`image-upload-prompt `}>
+            <Form.Control
+              className="image-upload-input"
+              multiple
+              onChange={handleChangeImages}
+              type="file"
+              // accept="image/*"
+              hidden
+            />
+            <img src={upload} alt="" className="image-upload-prompt-icon" />
+            <span className="image-upload-prompt-title">
+              Click to upload images
+            </span>
+            <span className="image-upload-prompt-description">
+              Choose one or more images from your device
+            </span>
+          </label>
+        </Form.Group>
 
-//         <div className="d-flex align-items-start flex-wrap gap-2">
-//           {imagesFromServerShow}
-//         </div>
-//         <div className="d-flex align-items-start flex-column gap-2">
-//           {imagesShow}
-//         </div>
+        {images.length > 0 && (
+          <div className="image-preview-list">{imagesShow}</div>
+        )}
+       
+          <div className="image-preview-list">{imagesFromServerShow}</div>
+       
 
-//         <button className="btn btn-primary">Save</button>
-//       </Form>
-//     </>
-//   );
-// }
-
-export default function Product() {
-  return;
+        <button
+          disabled={form.title.length > 1 ? false : true}
+          className="btn btn-primary"
+        >
+          Save
+        </button>
+      </Form>
+    </>
+  );
 }

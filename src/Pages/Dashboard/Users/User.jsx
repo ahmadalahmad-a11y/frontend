@@ -1,98 +1,218 @@
-
-import { useEffect, useState } from "react";
-import { Form } from "react-bootstrap";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faUser,
+  faEnvelope,
+  faUserShield,
+  faArrowLeft,
+  faUserPlus,
+  faCircleExclamation,
+  faChevronDown,
+} from "@fortawesome/free-solid-svg-icons";
 import { Axios } from "../../../Api/axios";
 import { USER } from "../../../Api/Api";
 import Loading from "../../../Components/Loading";
-import { useNavigate, useParams } from "react-router-dom";
 
 export default function User() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("");
-  const [disable, setDisable] = useState(true);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
+  // nav
   const nav = useNavigate();
 
-  //   Id
-  const { id } = useParams();
+  // Ref
+  const focus = useRef(null);
+
+  // Handle Focus
   useEffect(() => {
-    Axios.get(`${USER}/${id}`)
-    .then((data) => {
-        setLoading(false);
-        setName(data.data.name);
-        setEmail(data.data.email);
-        setRole(data.data.role);
-      })
-      .then(() => setDisable(false))
-      .catch(() => nav("/dashboard/users/page/404", { replace: true }));
+    if (focus.current) {
+      focus.current.focus();
+    }
   }, []);
-  //   Handle SubmitP
+
+  const isFormValid =
+    name.trim().length > 1 &&
+    email.trim().length > 3 &&
+    role !== "";
+    
+    const { id } = useParams();
+    useEffect(() => {
+      setLoading(true);
+      Axios.get(`${USER}/${id}`)
+      .then((data) => {
+          setLoading(false);
+          setName(data.data.name);
+          setEmail(data.data.email);
+          setRole(data.data.role);
+        })
+        .catch(() => nav("/dashboard/users/page/404", { replace: true }));
+        setLoading(false);
+    }, [nav, id]);
+  // Handle Submit
   async function HandleSubmit(e) {
-    setLoading(true);
     e.preventDefault();
+    if (!isFormValid) return;
+
+    setLoading(true);
+    setErrorMessage("");
+
+      //   Id
+
     try {
       await Axios.post(`${USER}/edit/${id}`, {
-        name: name,
-        email: email,
+        name: name.trim(),
+        email: email.trim(),
         role: role,
       });
-      window.location.pathname = "/dashboard/users";
-    } catch (err) {
+      nav("/dashboard/users", { replace: true });
+    } catch{
       setLoading(false);
-      console.log(err);
+      const serverMsg ="Failed to Update user. Please check your data and try again." ;
+      setErrorMessage(serverMsg);
     }
   }
 
   return (
     <>
       {loading && <Loading />}
-      <Form
-        className="bg-white w-100 px-4 py-3 rounded shadow-sm"
-        onSubmit={HandleSubmit}
-      >
-        <Form.Group className="mb-3" controlId="exampleForm.ControlInput1">
-          <Form.Label>User Name</Form.Label>
-          <Form.Control
-            value={name}
-            required
-            onChange={(e) => setName(e.target.value)}
-            type="text"
-            placeholder="name..."
-          />
-        </Form.Group>
-        <Form.Group
-          className="mb-3"
-          controlId="exampleForm.ControlControlInput2"
-        >
-          <Form.Label>Email</Form.Label>
-          <Form.Control
-            value={email}
-            required
-            onChange={(e) => setEmail(e.target.value)}
-            type="email"
-            placeholder="name@example.com"
-          />
-        </Form.Group>
-        <Form.Group
-          className="mb-3"
-          controlId="exampleForm.ControlControlInput3"
-        >
-          <Form.Label>Role</Form.Label>
-          <Form.Select value={role} onChange={(e) => setRole(e.target.value)}>
-            <option disabled value="">
-              Select Role
-            </option>
-            <option value="1995">Admin</option>
-            <option value="2001">User</option>
-            <option value="1996">Writer</option>
-          </Form.Select>
-        </Form.Group>
-        <button disabled={disable} className="btn btn-primary">
-          Save
-        </button>
-      </Form>
+
+      <div className="dash-page-container">
+        {/* Top Header & Navigation */}
+        <div className="dash-page-header">
+          <div>
+            <h1 className="dash-page-title">Add New User</h1>
+            <p className="dash-page-subtitle">
+              Create a new user account and assign their dashboard permissions
+            </p>
+          </div>
+
+          <Link  to="/dashboard/users" className="dash-back-btn">
+            <FontAwesomeIcon icon={faArrowLeft} className="text-xs" />
+            <span>Back to Users</span>
+          </Link>
+        </div>
+
+        {/* Main Form Card */}
+        <div className="dash-card">
+          {errorMessage && (
+            <div className="dash-form-error" role="alert">
+              <FontAwesomeIcon
+                icon={faCircleExclamation}
+                className="mt-0.5 shrink-0 text-base text-rose-500"
+              />
+              <div className="flex-1 text-sm leading-snug">{errorMessage}</div>
+              <button
+                type="button"
+                onClick={() => setErrorMessage("")}
+                className="text-xs font-semibold uppercase tracking-wider text-rose-600 transition hover:text-rose-800"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          <form onSubmit={HandleSubmit} className="space-y-6">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 sm:gap-6">
+              {/* Full Name */}
+              <div className="dash-form-group">
+                <label htmlFor="user-name" className="dash-form-label">
+                  User Name <span className="text-sky-500">*</span>
+                </label>
+                <div className="dash-form-input-wrap">
+                  <FontAwesomeIcon
+                    icon={faUser}
+                    className="dash-form-input-icon"
+                  />
+                  <input
+                    id="user-name"
+                    ref={focus}
+                    value={name}
+                    required
+                    onChange={(e) => setName(e.target.value)}
+                    type="text"
+                    placeholder="e.g. Ahmad Al-Sayed"
+                    className="dash-form-input"
+                  />
+                </div>
+              </div>
+
+              {/* Email Address */}
+              <div className="dash-form-group">
+                <label htmlFor="user-email" className="dash-form-label">
+                  Email Address <span className="text-sky-500">*</span>
+                </label>
+                <div className="dash-form-input-wrap">
+                  <FontAwesomeIcon
+                    icon={faEnvelope}
+                    className="dash-form-input-icon"
+                  />
+                  <input
+                    id="user-email"
+                    value={email}
+                    required
+                    onChange={(e) => setEmail(e.target.value)}
+                    type="email"
+                    placeholder="name@example.com"
+                    className="dash-form-input"
+                  />
+                </div>
+              </div>
+
+
+              {/* Role Select */}
+              <div className="dash-form-group">
+                <label htmlFor="user-role" className="dash-form-label">
+                  Role Permission <span className="text-sky-500">*</span>
+                </label>
+                <div className="dash-form-input-wrap">
+                  <FontAwesomeIcon
+                    icon={faUserShield}
+                    className="dash-form-input-icon"
+                  />
+                  <select
+                    id="user-role"
+                    value={role}
+                    required
+                    onChange={(e) => setRole(e.target.value)}
+                    className="dash-form-select"
+                  >
+                    <option disabled value="">
+                      Choose a role...
+                    </option>
+                    <option value="1995">Admin (Full Access)</option>
+                    <option value="1999">Product Manager (Catalog & Store)</option>
+                    <option value="2001">User (Standard Customer)</option>
+                  </select>
+                  <FontAwesomeIcon
+                    icon={faChevronDown}
+                    className="dash-form-select-arrow"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Actions */}
+            <div className="flex flex-col-reverse items-stretch justify-end gap-3 pt-4 border-t border-slate-100 sm:flex-row sm:items-center">
+              <Link to="/dashboard/users" className="dash-btn-secondary">
+                Cancel
+              </Link>
+
+              <button
+                type="submit"
+                disabled={!isFormValid || loading}
+                className="dash-btn-primary"
+              >
+                <FontAwesomeIcon icon={faUserPlus} className="text-sm" />
+                <span>Create User</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
     </>
   );
 }

@@ -4,17 +4,17 @@ import TopBar from "../../Components/Dashboard/TopBar";
 
 export default function Dashboard() {
   return (
-    <div className="position-relative ">
-      <div className="dashboard d-flex ">
+    <div className="dashboard-shell">
+      <div className="dashboard-layout">
         <SideBar />
-        <div className="w-100 ">
-          <div className="px-md-3 px-1 mt-2">
+        <main className="dashboard-main">
+          <div className="dashboard-topbar-wrap">
             <TopBar />
           </div>
-          <div className="px-md-3 px-1">
+          <div className="dashboard-content">
             <Outlet />
           </div>
-        </div>
+        </main>
       </div>
     </div>
   );

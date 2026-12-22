@@ -1,5 +1,4 @@
 import { Route, Routes } from "react-router-dom";
-import HomePage from "./Pages/Website/HomePage/HomePage";
 import Login from "./Pages/Auth/AuthOperations/Login";
 import Register from "./Pages/Auth/AuthOperations/Register";
 import Users from "./Pages/Dashboard/Users/Users";
@@ -16,13 +15,21 @@ import AddCategory from "./Pages/Dashboard/Category/AddCategory";
 import Products from "./Pages/Dashboard/Product/Products";
 import AddProduct from "./Pages/Dashboard/Product/AddProduct";
 import UpdateProduct from "./Pages/Dashboard/Product/Product";
+import Home from "./Pages/website/home/Home";
+import CategoriesPage from "./Pages/website/categories/CategoriesPage";
+import Navbar from "./Components/website/Navbar";
+import SingleProduct from "./Pages/website/singleproduct/SingleProduct";
 
 function App() {
   return (
     <div className="App">
       <Routes>
         {/* Public Routes */}
-        <Route path="/" element={<HomePage />} />
+        <Route element={<Navbar />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/categories" element={<CategoriesPage />} />
+          <Route path="/product/:id" element={<SingleProduct />} />
+        </Route>
         <Route element={<RequireBack />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
